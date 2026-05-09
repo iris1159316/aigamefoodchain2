@@ -1,0 +1,642 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>🌿 大自然平衡挑戰賽 | 食物鏈大對決</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            user-select: none; /* 增加遊戲感，避免拖曳文字 */
+        }
+
+        body {
+            margin: 0;
+            min-height: 100vh;
+            background: linear-gradient(145deg, #1a6d2f 0%, #0e4a1f 100%);
+            font-family: 'Segoe UI', 'Comic Neue', 'Comic Neue', 'Comic Sans MS', 'Chalkboard SE', 'Poppins', 'Noto Sans TC', sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            position: relative;
+        }
+
+        /* 遊戲主面板 */
+        .game-container {
+            max-width: 1300px;
+            width: 100%;
+            background: rgba(255,248,205,0.96);
+            border-radius: 80px 80px 70px 70px;
+            box-shadow: 0 25px 40px rgba(0,0,0,0.4), inset 0 1px 4px rgba(255,255,200,0.8);
+            overflow: hidden;
+            backdrop-filter: blur(2px);
+            transition: all 0.2s;
+        }
+
+        /* 頭部區域：得分、排名、音樂按鈕 */
+        .game-header {
+            background: #ffdd77;
+            padding: 15px 30px;
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 5px solid #d49b3a;
+            background-image: radial-gradient(circle at 10% 30%, rgba(255,220,100,0.6) 2%, transparent 2.5%);
+            background-size: 28px 28px;
+        }
+
+        .score-area, .rank-area {
+            background: #2d3e2b;
+            padding: 8px 20px;
+            border-radius: 50px;
+            color: #ffefb9;
+            font-weight: bold;
+            font-size: 1.5rem;
+            box-shadow: inset 0 -2px 0 #1f2a1d, 0 5px 10px rgba(0,0,0,0.2);
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .score-area span, .rank-area span {
+            font-size: 1.8rem;
+            background: #f9b81b;
+            color: #2b3b1f;
+            padding: 0 12px;
+            border-radius: 40px;
+            min-width: 80px;
+            text-align: center;
+        }
+
+        .music-btn {
+            background: #5e3a1f;
+            border: none;
+            font-size: 2rem;
+            padding: 8px 16px;
+            border-radius: 50px;
+            cursor: pointer;
+            color: #ffdd88;
+            transition: 0.1s linear;
+            box-shadow: 0 5px 0 #3b2412;
+            font-weight: bold;
+        }
+
+        .music-btn:active {
+            transform: translateY(2px);
+            box-shadow: 0 2px 0 #3b2412;
+        }
+
+        /* 題目區 + 選項卡片 */
+        .quiz-main {
+            padding: 20px 35px 35px;
+        }
+
+        .question-box {
+            background: #feffd2;
+            padding: 25px 20px;
+            border-radius: 60px;
+            margin: 15px 0 30px;
+            text-align: center;
+            font-size: 1.8rem;
+            font-weight: bold;
+            color: #2d4a1e;
+            box-shadow: 0 10px 0 #c6aa6b;
+            border: 1px solid #ffea9e;
+            word-break: break-word;
+        }
+
+        .options-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .option-card {
+            background: #fdf8e7;
+            border-radius: 48px;
+            padding: 20px 10px;
+            text-align: center;
+            font-size: 1.3rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.15s ease;
+            box-shadow: 0 8px 0 #ad8e54;
+            border: 2px solid #ffd966;
+            color: #2a5c2e;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            backdrop-filter: blur(2px);
+        }
+
+        .option-card:hover {
+            transform: scale(0.97);
+            background: #fff3cf;
+        }
+
+        .option-card:active {
+            transform: translateY(4px);
+            box-shadow: 0 3px 0 #ad8e54;
+        }
+
+        .option-emoji {
+            font-size: 2rem;
+        }
+
+        /* 回饋區 + 下一題按鈕 */
+        .feedback-area {
+            background: #e1ca96;
+            border-radius: 50px;
+            padding: 12px 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+
+        .feedback-message {
+            background: #2c381f;
+            border-radius: 40px;
+            padding: 12px 24px;
+            color: #f9e7b3;
+            font-weight: bold;
+            font-size: 1.2rem;
+            flex: 2;
+            min-width: 180px;
+        }
+
+        .next-btn {
+            background: #f5a623;
+            border: none;
+            font-size: 1.4rem;
+            font-weight: bold;
+            padding: 10px 28px;
+            border-radius: 60px;
+            cursor: pointer;
+            color: #2a3b1c;
+            transition: 0.1s;
+            box-shadow: 0 6px 0 #b4621a;
+        }
+
+        .next-btn:active {
+            transform: translateY(3px);
+            box-shadow: 0 2px 0 #b4621a;
+        }
+
+        .next-btn.disabled-btn {
+            opacity: 0.6;
+            pointer-events: none;
+            transform: none;
+        }
+
+        /* 排名榜單面板 */
+        .ranking-panel {
+            background: #fff6e0;
+            margin: 10px 30px 30px 30px;
+            border-radius: 48px;
+            padding: 15px 20px;
+            border: 2px solid #ffcf7a;
+            box-shadow: 0 8px 12px rgba(0,0,0,0.2);
+        }
+
+        .ranking-title {
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: #936e2c;
+            border-left: 12px solid #ffaa33;
+            padding-left: 20px;
+            margin-bottom: 15px;
+        }
+
+        .rank-list {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            justify-content: space-around;
+            font-weight: bold;
+        }
+
+        .rank-item {
+            background: #c9ab6e;
+            padding: 10px 18px;
+            border-radius: 40px;
+            color: white;
+            background: #5c7c3a;
+            box-shadow: inset 0 1px 3px #9fc77b, 0 2px 5px rgba(0,0,0,0.2);
+            font-size: 1rem;
+        }
+
+        .rank-item span {
+            color: #ffdd99;
+        }
+
+        .reset-btn {
+            background: #dc843a;
+            border: none;
+            border-radius: 40px;
+            padding: 6px 20px;
+            cursor: pointer;
+            font-weight: bold;
+            margin-left: 12px;
+            color: white;
+        }
+
+        @keyframes bounceCorrect {
+            0% { transform: scale(1); background: #c8e6b5; }
+            80% { transform: scale(1.02); background: #b1df8b; }
+            100% { transform: scale(1); }
+        }
+
+        .correct-animation {
+            animation: bounceCorrect 0.3s ease;
+        }
+
+        .wrong-animation {
+            animation: shake 0.3s ease-in-out 0s;
+            background: #ffe0e0;
+        }
+
+        @keyframes shake {
+            0%,100%{ transform: translateX(0);}
+            25%{ transform: translateX(-6px);}
+            75%{ transform: translateX(6px);}
+        }
+
+        footer {
+            text-align: center;
+            padding: 15px;
+            font-size: 0.8rem;
+            background: #a5773b;
+            color: #fef1bf;
+        }
+
+        @media (max-width: 650px) {
+            .question-box { font-size: 1.3rem; }
+            .option-card { font-size: 1rem; padding: 12px; }
+            .score-area span, .rank-area span { font-size: 1.2rem; min-width: 55px; }
+            .game-header { padding: 12px 20px; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="game-container" id="gameApp">
+    <div class="game-header">
+        <div class="score-area">🏆 總分 <span id="totalScore">0</span></div>
+        <div class="rank-area">⭐ 目前排名 <span id="currentRank">1</span></div>
+        <button class="music-btn" id="musicToggleBtn">🎵 ON</button>
+    </div>
+    <div class="quiz-main">
+        <div class="question-box" id="questionText">
+            載入奇妙問題中 🌟
+        </div>
+        <div class="options-grid" id="optionsContainer">
+            <!-- 動態選項 -->
+        </div>
+        <div class="feedback-area">
+            <div class="feedback-message" id="feedbackMsg">🌱 點擊選項，成為生態大師！</div>
+            <button class="next-btn" id="nextBtn">➡ 下一關 🌟</button>
+        </div>
+    </div>
+    <div class="ranking-panel">
+        <div class="ranking-title">🏅 森林排行榜 (前8名) </div>
+        <div class="rank-list" id="rankList">
+            <!-- 動態排名 -->
+        </div>
+        <button class="reset-btn" id="resetGameBtn">🔄 重置遊戲 / 全新一輪</button>
+    </div>
+    <footer>🐾 大自然平衡挑戰 — 生產者 · 消費者 · 競爭 · 生態連鎖效應</footer>
+</div>
+
+<script>
+    // ----------------------------- 背景音樂（輕快森林風格循環）
+    let audioCtx = null;
+    let isMusicPlaying = false;
+    let musicEnabled = true;
+    let scheduledInterval = null;
+
+    function initAudio() {
+        if (audioCtx) return;
+        audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        // 輕快可愛的旋律循環 
+        const playMelody = () => {
+            if (!musicEnabled || !audioCtx) return;
+            const now = audioCtx.currentTime;
+            const notes = [523.25, 587.33, 659.25, 523.25, 493.88, 523.25, 587.33, 523.25]; // C5 D5 E5 C5 B4 C5...
+            let time = now;
+            notes.forEach((freq, idx) => {
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+                osc.frequency.value = freq;
+                gain.gain.setValueAtTime(0.08, time);
+                gain.gain.exponentialRampToValueAtTime(0.0001, time + 0.55);
+                osc.start(time);
+                osc.stop(time + 0.5);
+                time += 0.32;
+            });
+        };
+        const playPad = () => {
+            if (!musicEnabled || !audioCtx) return;
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.type = 'sine';
+            osc.frequency.value = 196.00;
+            gain.gain.value = 0.04;
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+            osc.start();
+            gain.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + 9);
+            osc.stop(audioCtx.currentTime + 9);
+        };
+        if (scheduledInterval) clearInterval(scheduledInterval);
+        scheduledInterval = setInterval(() => {
+            if (musicEnabled && audioCtx && document.visibilityState !== 'hidden') {
+                playMelody();
+                setTimeout(() => playPad(), 300);
+            }
+        }, 6000);
+        playMelody();
+        playPad();
+    }
+
+    function startMusicOnUserGesture() {
+        if (audioCtx && audioCtx.state === 'suspended') {
+            audioCtx.resume().then(() => {
+                initAudio();
+            }).catch(e=>console.log("音頻恢復失敗"));
+        } else if (!audioCtx) {
+            initAudio();
+            if(audioCtx) audioCtx.resume();
+        }
+    }
+    // 全域點擊啟動聲音
+    document.body.addEventListener('click', () => {
+        if (!audioCtx || audioCtx.state === 'suspended') {
+            startMusicOnUserGesture();
+        } else if (!audioCtx && musicEnabled) {
+            initAudio();
+            if(audioCtx) audioCtx.resume();
+        }
+    }, { once: false });
+
+    // 音樂按鈕
+    const musicBtn = document.getElementById('musicToggleBtn');
+    musicBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        if (musicEnabled) {
+            musicEnabled = false;
+            if (audioCtx && scheduledInterval) {
+                clearInterval(scheduledInterval);
+                scheduledInterval = null;
+                if (audioCtx) audioCtx.close().then(() => { audioCtx = null; });
+                audioCtx = null;
+            }
+            musicBtn.textContent = '🔇 OFF';
+        } else {
+            musicEnabled = true;
+            if (!audioCtx) {
+                initAudio();
+                if(audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
+            } else {
+                if(audioCtx.state === 'closed') { audioCtx = null; initAudio(); if(audioCtx)audioCtx.resume();}
+                else if(audioCtx.state === 'suspended') audioCtx.resume();
+                if(!scheduledInterval) {
+                    scheduledInterval = setInterval(() => {
+                        if (musicEnabled && audioCtx && document.visibilityState !== 'hidden') {
+                            const now = audioCtx.currentTime;
+                            const notes = [523.25, 587.33, 659.25, 523.25];
+                            let t = now;
+                            notes.forEach(f=>{
+                                const osc = audioCtx.createOscillator();
+                                const gain = audioCtx.createGain();
+                                osc.connect(gain);
+                                gain.connect(audioCtx.destination);
+                                osc.frequency.value = f;
+                                gain.gain.setValueAtTime(0.07, t);
+                                gain.gain.exponentialRampToValueAtTime(0.0001, t+0.5);
+                                osc.start(t);
+                                osc.stop(t+0.45);
+                                t+=0.4;
+                            });
+                        }
+                    }, 5500);
+                }
+            }
+            musicBtn.textContent = '🎵 ON';
+        }
+    });
+
+    // -------------------- 題庫 (繁體中文，涵蓋生產者/草食/肉食/數量變化/競爭)
+    const QUESTIONS = [
+        { text: "🌿 下列哪一種生物是「生產者」，能自己製造養分？", options: ["🐇 兔子", "🐺 狼", "🌻 向日葵", "🐛 毛毛蟲"], correct: 2, explanation: "✅ 生產者如植物，能透過陽光製造養分，向日葵是生產者。" },
+        { text: "🦁 在食物鏈「草 → 兔 → 狼」中，如果狼的數量突然大量減少，兔子的數量會怎麼變化？", options: ["🐇 減少", "🐇 先增多後因食物減少而減少", "🐇 不變", "🐇 永遠增多"], correct: 1, explanation: "✅ 狼減少→兔子天敵減少而增多，但太多兔子吃光草，最後兔子也會因為飢餓減少，這是生態平衡的連鎖效應！" },
+        { text: "🦅 下列哪一個是「肉食性動物」？", options: ["🐮 牛", "🦌 鹿", "🐍 蛇", "🐘 大象"], correct: 2, explanation: "✅ 蛇捕食其他小動物，是肉食性動物。" },
+        { text: "🐋 生產者數量最多，肉食性動物最少時，食物鏈最可能處於什麼狀態？", options: ["⚖️ 生態系統穩定", "⚠️ 草食動物滅絕", "💀 所有生物都餓死", "🍃 肉食動物變成生產者"], correct: 0, explanation: "✅ 生產者最多能支撐較多草食動物，肉食動物很少但食物充足，生態呈現穩定平衡！" },
+        { text: "⚔️ 獅子與獵豹都喜歡吃羚羊，牠們之間存在什麼關係？", options: ["🤝 互助", "🌿 競爭", "👑 寄生", "🍽️ 生產者關係"], correct: 1, explanation: "✅ 獅子與獵豹爭奪相同獵物→競爭關係！" },
+        { text: "🐟 海洋食物鏈中，若人類排放重金屬污染物，浮游植物吸收毒素，小魚吃浮游植物，那麼體內毒素最多的生物可能是？", options: ["🌱 浮游植物", "🐟 小魚", "🦑 魷魚", "🦈 鯊魚(頂級掠食者)"], correct: 3, explanation: "✅ 毒素隨食物鏈累積，頂級肉食動物體內毒素最多，這稱為生物累積效應。" },
+        { text: "🐝 以下哪一種情形植物之間會激烈「競爭」？", options: ["🌞 爭奪陽光與空間", "🍃 葉子互相裝飾", "🌧️ 一起下雨", "🐞 分享養分"], correct: 0, explanation: "✅ 植物為了爭奪陽光、水分和土壤空間而競爭！" },
+        { text: "🦌 長頸鹿和羚羊都吃樹葉，但草原上植物非常茂盛，牠們之間存在競爭嗎？", options: ["🔴 激烈競爭", "🟢 沒有明顯競爭，食物充足", "🟡 互相捕食", "🔵 相互依存"], correct: 1, explanation: "✅ 資源充足時競爭不明顯，只有當資源缺乏時才會出現激烈競爭。" },
+        { text: "🐿️ 草食性動物主要指：", options: ["🍖 吃肉動物", "🌿 只吃植物的動物", "🥩 雜食動物", "🍄 真菌"], correct: 1, explanation: "✅ 草食性動物靠攝食植物生存，如兔子、鹿。" },
+        { text: "🏭 人類大量捕殺鯊魚獲取魚翅，最可能導致什麼後果？", options: ["🌊 鯊魚變多", "🐟 海洋食物鏈破壞，生態失衡", "🐠 小魚滅絕", "🌿 浮游植物暴漲"], correct: 1, explanation: "✅ 鯊魚減少→中小型魚類增多→浮游動物減少→破壞整個海洋食物網！" },
+        { text: "🌲 兩棵大樹爭奪土壤中的水分和礦物質，這屬於什麼？", options: ["🐾 捕食", "⚔️ 競爭", "🤝 共生", "🍂 寄生"], correct: 1, explanation: "✅ 樹木競爭資源，這是種間／種內競爭的重要概念。" },
+        { text: "🕸️ 食物鏈「草 → 蝗蟲 → 鳥 → 鷹」，若鳥的數量因疾病減少，蝗蟲數量會如何影響草的數量？", options: ["🌱 草增加", "🍂 草減少", "🌾 草不變", "🌿 草先減少後劇增"], correct: 1, explanation: "✅ 鳥減少→蝗蟲增多→蝗蟲大量吃草，草的數量減少，體現連鎖反應！" }
+    ];
+
+    // 遊戲狀態
+    let currentQIndex = 0;
+    let playerScore = 0;
+    let answered = false;
+    let selectedOptionIdx = -1;
+    const totalQuestions = QUESTIONS.length;
+
+    // 排名系統 (本地儲存最高分排行榜)
+    let rankList = [];
+    const currentPlayerName = "🌿 生態小勇士";  // 可愛固定名稱
+
+    function loadRanking() {
+        const stored = localStorage.getItem("EcoGameRanking_TC");
+        if (stored) {
+            rankList = JSON.parse(stored);
+        } else {
+            rankList = [
+                { name: "🐼 熊貓博士", score: 110 },
+                { name: "🦊 狐小狸", score: 95 },
+                { name: "🐘 大象長老", score: 80 },
+                { name: "🐧 企鵝隊長", score: 70 },
+                { name: "🐒 猴賽雷", score: 60 }
+            ];
+        }
+        updateRankingUI();
+    }
+
+    function saveRanking() {
+        localStorage.setItem("EcoGameRanking_TC", JSON.stringify(rankList.slice(0, 12)));
+    }
+
+    function addScoreToRanking(finalScore) {
+        const newEntry = { name: currentPlayerName, score: finalScore };
+        rankList.push(newEntry);
+        rankList.sort((a,b) => b.score - a.score);
+        if (rankList.length > 10) rankList = rankList.slice(0,10);
+        saveRanking();
+        updateRankingUI();
+    }
+
+    function updateRankingUI() {
+        const rankContainer = document.getElementById('rankList');
+        if (!rankContainer) return;
+        rankContainer.innerHTML = '';
+        rankList.slice(0,8).forEach((entry, idx) => {
+            const medal = idx === 0 ? "🥇" : idx === 1 ? "🥈" : idx === 2 ? "🥉" : `${idx+1}.`;
+            const div = document.createElement('div');
+            div.className = 'rank-item';
+            div.innerHTML = `${medal} ${entry.name}  <span>${entry.score}分</span>`;
+            rankContainer.appendChild(div);
+        });
+        // 更新即時排名位置
+        const currentRankPos = rankList.findIndex(r => r.name === currentPlayerName && r.score === playerScore);
+        const rankSpan = document.getElementById('currentRank');
+        if(rankSpan){
+            if(currentRankPos !== -1) rankSpan.innerText = currentRankPos+1;
+            else rankSpan.innerText = rankList.filter(r=>r.score>playerScore).length+1;
+        }
+    }
+
+    function updateScoreUI() {
+        document.getElementById('totalScore').innerText = playerScore;
+        const tempRank = rankList.filter(r => r.score > playerScore).length + 1;
+        document.getElementById('currentRank').innerText = tempRank > 10 ? ">10" : tempRank;
+    }
+
+    function renderQuestion() {
+        answered = false;
+        selectedOptionIdx = -1;
+        const q = QUESTIONS[currentQIndex];
+        document.getElementById('questionText').innerHTML = `🌍 第${currentQIndex+1}/${totalQuestions}題<br> ${q.text}`;
+        const optsContainer = document.getElementById('optionsContainer');
+        optsContainer.innerHTML = '';
+        q.options.forEach((opt, idx) => {
+            const card = document.createElement('div');
+            card.className = 'option-card';
+            card.setAttribute('data-opt-idx', idx);
+            card.innerHTML = `<div class="option-emoji">${opt.slice(0,2)}</div><div>${opt}</div>`;
+            card.addEventListener('click', (e) => {
+                e.stopPropagation();
+                if (answered) {
+                    document.getElementById('feedbackMsg').innerHTML = '⚠️ 已經回答過了！點擊下一題吧～';
+                    return;
+                }
+                handleAnswer(idx);
+            });
+            optsContainer.appendChild(card);
+        });
+        document.getElementById('feedbackMsg').innerHTML = '🤔 選擇一個答案，考驗你的生態知識！';
+        document.getElementById('nextBtn').classList.add('disabled-btn');
+    }
+
+    function playCorrectSound() {
+        if(!audioCtx || !musicEnabled) return;
+        try{
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+            osc.frequency.value = 880;
+            gain.gain.setValueAtTime(0.15, audioCtx.currentTime);
+            gain.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime+0.25);
+            osc.start();
+            osc.stop(audioCtx.currentTime+0.22);
+        }catch(e){}
+    }
+    function playWrongSound() {
+        if(!audioCtx || !musicEnabled) return;
+        try{
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+            osc.frequency.value = 440;
+            gain.gain.setValueAtTime(0.1, audioCtx.currentTime);
+            gain.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime+0.3);
+            osc.start();
+            osc.stop(audioCtx.currentTime+0.28);
+        }catch(e){}
+    }
+
+    function handleAnswer(selectedIdx) {
+        if (answered) return;
+        const currentQ = QUESTIONS[currentQIndex];
+        const isCorrect = (selectedIdx === currentQ.correct);
+        const optionCards = document.querySelectorAll('.option-card');
+        if (isCorrect) {
+            playerScore += 10;
+            updateScoreUI();
+            document.getElementById('feedbackMsg').innerHTML = `🎉 正確！ +10分 🎉<br> 💡 ${currentQ.explanation}`;
+            optionCards[selectedIdx].classList.add('correct-animation');
+            playCorrectSound();
+        } else {
+            document.getElementById('feedbackMsg').innerHTML = `❌ 喔不！正確答案是 ${currentQ.options[currentQ.correct]} ❌<br> 📚 ${currentQ.explanation}`;
+            optionCards[selectedIdx].classList.add('wrong-animation');
+            playWrongSound();
+            // 標記正確選項幫助學習
+            optionCards[currentQ.correct].style.border = "4px solid #4caf50";
+            optionCards[currentQ.correct].style.background = "#e3ffcd";
+        }
+        answered = true;
+        optionCards.forEach(card => {
+            card.style.pointerEvents = 'none';
+        });
+        document.getElementById('nextBtn').classList.remove('disabled-btn');
+    }
+
+    function nextQuestion() {
+        if (!answered) {
+            document.getElementById('feedbackMsg').innerHTML = '🌿 請先回答目前題目呀！';
+            return;
+        }
+        if (currentQIndex + 1 < totalQuestions) {
+            currentQIndex++;
+            renderQuestion();
+        } else {
+            // 遊戲完成，保存分數至排行榜
+            addScoreToRanking(playerScore);
+            document.getElementById('feedbackMsg').innerHTML = `🏆 遊戲完成！ 最終得分 ${playerScore} 分！點擊「重置遊戲」可再玩～ 🏆\n 🌟 恭喜你成為大自然平衡大師！`;
+            document.getElementById('nextBtn').classList.add('disabled-btn');
+            document.getElementById('nextBtn').disabled = true;
+        }
+    }
+
+    function resetGame() {
+        currentQIndex = 0;
+        playerScore = 0;
+        answered = false;
+        selectedOptionIdx = -1;
+        updateScoreUI();
+        renderQuestion();
+        const nextBtn = document.getElementById('nextBtn');
+        nextBtn.disabled = false;
+        nextBtn.classList.add('disabled-btn');
+        document.getElementById('feedbackMsg').innerHTML = '🔄 遊戲已重置！開始新的平衡挑戰～ 🌱🌍';
+        // 清除可能殘留的樣式，重新渲染
+    }
+
+    // 監聽按鈕
+    document.getElementById('resetGameBtn').addEventListener('click', () => {
+        resetGame();
+    });
+    document.getElementById('nextBtn').addEventListener('click', nextQuestion);
+    
+    // 啟動遊戲
+    loadRanking();
+    renderQuestion();
+    updateScoreUI();
+</script>
+</body>
+</html>
